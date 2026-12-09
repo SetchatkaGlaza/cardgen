@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CardGen AI — AI-сервис с личным кабинетом, тарифами и оплатой ЮKassa</title>
+<meta name="description" content="Кейс: SaaS-генератор описаний карточек Wildberries и Ozon. Вход по коду и через Telegram, потоковая генерация, SEO-проверка, пакет Excel, тарифы, ЮKassa с вебхуками и чеками 54-ФЗ, админка с маржой.">
+<meta property="og:title" content="CardGen AI — AI-сервис с кабинетом, тарифами и ЮKassa">
+<meta property="og:description" content="Описания карточек WB и Ozon за 10 секунд. Next.js + FastAPI, PostgreSQL, Redis, ЮKassa, Docker.">
+<meta property="og:image" content="github/social-preview.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%236d4aff'/><path d='M10 8h9l4 4v12H10z' fill='white'/><path d='M13 15h7M13 19h5' stroke='%236d4aff' stroke-width='2' stroke-linecap='round'/><circle cx='24' cy='24' r='4.5' fill='%23d4f55c'/></svg>">
+<style>
+@font-face{font-family:M;font-weight:400;font-display:swap;src:url(assets/fonts/Manrope-Regular.ttf)}
+@font-face{font-family:M;font-weight:700;font-display:swap;src:url(assets/fonts/Manrope-Bold.ttf)}
+@font-face{font-family:M;font-weight:800;font-display:swap;src:url(assets/fonts/Manrope-ExtraBold.ttf)}
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--tx:#12131a;--mut:#5d6274;--line:#e6e6ef;--acc:#6d4aff;--acc2:#5634f0;--soft:#f1edff;--lime:#d4f55c;--ok:#14a06b;--bad:#e0393e;--bg:#f6f6fa}
+html{scroll-behavior:smooth}
+body{font:400 17px/1.6 M,system-ui,sans-serif;color:var(--tx);background:var(--bg);-webkit-font-smoothing:antialiased}
+img{display:block;max-width:100%;height:auto}
+a{color:var(--acc)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.kick{font:800 13px M;letter-spacing:.16em;text-transform:uppercase;color:var(--acc)}
+h1{font:800 clamp(36px,5.2vw,60px)/1.05 M;letter-spacing:-.03em}
+h2{font:800 clamp(28px,3.6vw,42px)/1.12 M;letter-spacing:-.025em;margin:10px 0 16px}
+h3{font:800 20px/1.3 M;margin-bottom:6px}
+.lead{font-size:19px;color:var(--mut);max-width:760px}
+section{padding:92px 0}
+section.alt{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{padding:7px 14px;border-radius:99px;font:700 14.5px M;background:#fff;border:1px solid var(--line)}
+code,pre{font:500 14.5px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+/* hero */
+.hero{background:#0d0c18;color:#f4f3ff;position:relative;overflow:hidden;padding:0 0 120px}
+.hero:before{content:'';position:absolute;inset:0;background:
+  radial-gradient(820px 560px at 100% -10%,rgba(109,74,255,.55),transparent 70%),
+  radial-gradient(620px 460px at -10% 115%,rgba(212,245,92,.18),transparent 70%)}
+.hero>*{position:relative}
+nav{display:flex;align-items:center;justify-content:space-between;padding:26px 0 64px}
+.brand{display:flex;align-items:center;gap:12px;font:800 21px M;color:#fff;text-decoration:none}
+.brand b{color:#a993ff}
+.logo{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;background:var(--acc)}
+nav .links{display:flex;gap:24px;font:700 15px M}
+nav .links a{color:#c9c6e8;text-decoration:none}
+nav .links a:hover{color:#fff}
+.hero-grid{display:grid;grid-template-columns:1fr 1.05fr;gap:52px;align-items:center}
+.hero h1 em{font-style:normal;color:var(--lime)}
+.hero .lead{color:#c9c6e8;margin:22px 0 28px}
+.hero .chip{background:rgba(255,255,255,.07);border-color:rgba(255,255,255,.15);color:#efeeff}
+.btns{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:14px 22px;border-radius:12px;font:800 16px M;text-decoration:none}
+.btn.pri{background:var(--acc);color:#fff;box-shadow:0 10px 30px rgba(109,74,255,.45)}
+.btn.lime{background:var(--lime);color:#12131a}
+.btn.sec{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.18)}
+.shot{position:relative}
+.win{border-radius:14px;overflow:hidden;background:#fff;border:1px solid var(--line);box-shadow:0 30px 80px rgba(30,30,90,.16)}
+.hero .win{border-color:rgba(255,255,255,.16);box-shadow:0 40px 100px rgba(0,0,0,.55),0 0 80px rgba(109,74,255,.3)}
+.bar{height:30px;display:flex;align-items:center;gap:7px;padding:0 13px;background:#f1f1f7;border-bottom:1px solid var(--line)}
+.bar i{width:10px;height:10px;border-radius:50%;background:#ff5f57}.bar i:nth-child(2){background:#febc2e}.bar i:nth-child(3){background:#28c840}
+.bar span{margin-left:12px;font:700 12px M;color:#6b7080;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phone{position:absolute;right:-26px;bottom:-96px;width:30%;border-radius:26px;overflow:hidden;border:6px solid #1c1b29;box-shadow:0 30px 80px rgba(0,0,0,.6)}
+/* stats */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:-60px;position:relative;z-index:2}
+.stat{background:#fff;border:1px solid var(--line);border-radius:18px;padding:22px 22px 18px;box-shadow:0 14px 40px rgba(30,30,90,.08)}
+.stat b{display:block;font:800 34px/1.1 M;letter-spacing:-.02em;color:var(--acc)}
+.stat span{font:700 14.5px/1.4 M;color:var(--mut)}
+/* split */
+.split{display:grid;grid-template-columns:1fr 1.15fr;gap:56px;align-items:center}
+.split.rev{grid-template-columns:1.15fr 1fr}
+.split.rev>.txt{order:2}
+ul.ticks{list-style:none;margin-top:22px;display:grid;gap:12px}
+ul.ticks li{position:relative;padding-left:32px}
+ul.ticks li:before{content:'';position:absolute;left:0;top:4px;width:20px;height:20px;border-radius:6px;background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3 3 7-7' stroke='%236d4aff' stroke-width='2.4' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/16px no-repeat}
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px}
+.card{background:#fff;border:1px solid var(--line);border-radius:18px;padding:26px}
+.alt .card{background:var(--bg)}
+.card .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:var(--soft);color:var(--acc);font:800 15px M;margin-bottom:14px}
+.card p{color:var(--mut);font-size:15.5px}
+/* ledger */
+.ledger{background:#0d0c18;color:#e9e7ff;border-radius:18px;padding:26px 28px;margin-top:26px;overflow-x:auto}
+.ledger pre{white-space:pre;color:#e9e7ff}
+.ledger .g{color:var(--lime)}.ledger .r{color:#ff8a8d}.ledger .m{color:#9c98c4}
+/* table */
+table{width:100%;border-collapse:collapse;margin-top:30px;background:#fff;border-radius:16px;overflow:hidden;border:1px solid var(--line);font-size:15.5px}
+th,td{padding:14px 18px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:800 13px M;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);background:#fafafd}
+tr:last-child td{border-bottom:0}
+td.num{font-weight:800;white-space:nowrap}
+td.ok{color:var(--ok);font-weight:800}
+.term{background:#0d0c18;color:#e9e7ff;border-radius:16px;padding:22px 24px;margin-top:22px;overflow-x:auto}
+.term .p{color:var(--lime)}.term .c{color:#9c98c4}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:40px}
+.gallery figure{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.gallery figcaption{padding:12px 16px;font:700 14.5px M;color:var(--mut)}
+footer{padding:46px 0;background:#0d0c18;color:#9c98c4;font-size:15px}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+footer a{color:#e9e7ff}
+@media (max-width:960px){
+  .hero-grid,.split,.split.rev{grid-template-columns:1fr}
+  .split.rev>.txt{order:0}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .cards,.gallery{grid-template-columns:1fr 1fr}
+  nav .links{display:none}
+  .phone{right:-8px;bottom:-60px}
+}
+@media (max-width:620px){
+  .cards,.gallery,.stats{grid-template-columns:1fr}
+  section{padding:68px 0}
+  th,td{padding:11px 12px}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <nav>
+      <a class="brand" href="#"><span class="logo"><svg width="22" height="22" viewBox="0 0 32 32"><path d="M9 6h10l5 5v15H9z" fill="#fff"/><path d="M12.5 15h8M12.5 19.5h5.5" stroke="#6d4aff" stroke-width="2.2" stroke-linecap="round"/><circle cx="24" cy="24" r="5" fill="#d4f55c"/></svg></span>CardGen <b>AI</b></a>
+      <div class="links"><a href="#generate">Генерация</a><a href="#money">Оплата</a><a href="#admin">Админка</a><a href="#start">Запуск</a><a href="https://github.com/SetchatkaGlaza/cardgen">GitHub</a></div>
+    </nav>
+    <div class="hero-grid">
+      <div>
+        <div class="kick" style="color:#a993ff">Кейс · AI SaaS</div>
+        <h1 style="margin-top:14px">AI-сервис с кабинетом, тарифами и <em>оплатой ЮKassa</em></h1>
+        <p class="lead">Продавец вводит название, характеристики и ключевые слова — нейросеть пишет описание карточки для Wildberries, Ozon или Яндекс Маркета, а сервис проверяет его по правилам площадки. Регистрация, бесплатные генерации, тарифы, оплата картой и админка с маржой — как в настоящем продукте.</p>
+        <div class="chips">
+          <span class="chip">Next.js 16</span><span class="chip">FastAPI</span><span class="chip">PostgreSQL</span><span class="chip">Redis + arq</span><span class="chip">ЮKassa · 54-ФЗ</span><span class="chip">любая нейросеть</span>
+        </div>
+        <div class="btns">
+          <a class="btn lime" href="https://github.com/SetchatkaGlaza/cardgen">Код на GitHub</a>
+          <a class="btn sec" href="#start">Запустить за минуту</a>
+        </div>
+      </div>
+      <div class="shot">
+        <div class="win"><div class="bar"><i></i><i></i><i></i><span>cardgen.ru/app — генератор</span></div><img src="screenshots/generator-streaming.webp" width="1440" height="900" alt="Генератор: текст печатается в реальном времени"></div>
+        <img class="phone" src="screenshots/mobile-generator.webp" width="390" height="844" alt="Генератор на телефоне">
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="stats">
+    <div class="stat"><b>0,4 с</b><span>до первых слов: ответ идёт потоком, а не после минуты ожидания</span></div>
+    <div class="stat"><b>100</b><span>товаров одним Excel-файлом — фоновой задачей с прогрессом</span></div>
+    <div class="stat"><b>≈96&nbsp;%</b><span>маржа тарифов после нейросети и комиссии кассы</span></div>
+    <div class="stat"><b>63</b><span>автотеста, включая гонки при оплате и параллельных запросах</span></div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <div class="kick">Путь пользователя</div>
+    <h2>От лендинга до оплаты — без участия владельца</h2>
+    <p class="lead">Всё, что обычно приходится собирать из пяти сервисов, уже связано между собой.</p>
+    <div class="cards">
+      <div class="card"><span class="n">1</span><h3>Лендинг продаёт сам</h3><p>Оффер, живой пример «было / стало» с SEO-оценкой 0 и 100, тарифы без подписки, ответы на частые вопросы.</p></div>
+      <div class="card"><span class="n">2</span><h3>Вход в два клика</h3><p>Код из письма или Telegram Login Widget. Сразу 5 бесплатных генераций. Сессия в httpOnly-cookie с ротацией токенов.</p></div>
+      <div class="card"><span class="n">3</span><h3>Генерация и проверка</h3><p>Текст печатается на глазах, затем SEO-проверка: длина, ключи со словоформами, стоп-слова, контакты.</p></div>
+      <div class="card"><span class="n">4</span><h3>История и Excel</h3><p>Все описания с версиями и поиском, выгрузка в Excel. Пакет до 100 товаров — одним файлом.</p></div>
+      <div class="card"><span class="n">5</span><h3>Оплата картой</h3><p>«Старт» 299 ₽ за 50 или «Про» 990 ₽ за 300 генераций. ЮKassa, вебхук, чек 54-ФЗ на e-mail.</p></div>
+      <div class="card"><span class="n">6</span><h3>Владелец видит деньги</h3><p>Выручка, себестоимость нейросети по токенам, комиссия кассы и маржа по каждому тарифу.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="generate" class="alt">
+  <div class="wrap split">
+    <div class="txt">
+      <div class="kick">Генерация</div>
+      <h2>Карточку не заблокируют за <span style="white-space:nowrap">стоп-слова</span></h2>
+      <p class="lead">Нейросеть пишет только по фактам из характеристик, а сервис проверяет результат по правилам площадки.</p>
+      <ul class="ticks">
+        <li><b>Длина</b> — лимит и рекомендуемый диапазон отдельно для WB, Ozon и Яндекс Маркета.</li>
+        <li><b>Ключевые слова</b> — сколько раз встречается каждое, с учётом словоформ: «плед вязаный» найдётся и в «пледом вязаным».</li>
+        <li><b>Запрещённое</b> — «лучший», «скидка», «дешевле чем на…», телефоны и ссылки подсвечиваются прямо в тексте.</li>
+        <li><b>Кнопки</b> — «Перегенерировать», «Сократить до 1000» (дважды бесплатно), версии описания и ручная правка.</li>
+      </ul>
+    </div>
+    <div class="win"><div class="bar"><i></i><i></i><i></i><span>SEO-проверка описания</span></div><img src="screenshots/generator-seo.webp" width="1440" height="900" alt="SEO-проверка" loading="lazy"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap split rev">
+    <div class="txt">
+      <div class="kick">Пакетная обработка</div>
+      <h2>100 товаров за пару минут — фоновой задачей</h2>
+      <p class="lead">Селлер загружает Excel, сервис показывает превью и сколько кредитов спишется, а дальше работает очередь.</p>
+      <ul class="ticks">
+        <li>Задача в Redis + arq, строки обрабатываются параллельно, прогресс обновляется в реальном времени.</li>
+        <li>Результат — таблица с текстами, длиной, SEO-баллами и замечаниями по каждой строке.</li>
+        <li>Строка, на которой нейросеть ошиблась, не списывается. Если воркер упал посреди пакета, необработанные строки возвращаются на баланс.</li>
+        <li>Формулы из чужого файла в выгрузке остаются текстом: открыть результат безопасно.</li>
+      </ul>
+    </div>
+    <div class="win"><div class="bar"><i></i><i></i><i></i><span>cardgen.ru/app/batch</span></div><img src="screenshots/batch-progress.webp" width="1440" height="900" alt="Пакет Excel: прогресс" loading="lazy"></div>
+  </div>
+</section>
+
+<section id="money" class="alt">
+  <div class="wrap">
+    <div class="split">
+      <div class="txt">
+        <div class="kick">Деньги</div>
+        <h2>Оплата, вебхуки и чеки — без потерянных денег</h2>
+        <p class="lead">Ошибки в биллинге стоят дороже всего: либо пользователь платит и не получает генерации, либо получает их бесплатно. Здесь оба случая закрыты.</p>
+        <ul class="ticks">
+          <li>Генерации начисляются только после вебхука ЮKassa <b>и</b> проверки статуса у кассы: поддельное уведомление ничего не даст.</li>
+          <li>Касса повторяет уведомления до суток — второй вебхук не начислит дважды. В админке есть кнопка, чтобы показать это вживую.</li>
+          <li>Чек 54-ФЗ уходит в каждом платеже: e-mail покупателя, позиция, ставка НДС, система налогообложения.</li>
+          <li>Отказ банка — понятная причина на русском, деньги не списаны.</li>
+        </ul>
+      </div>
+      <div class="win"><div class="bar"><i></i><i></i><i></i><span>yookassa.ru — оплата</span></div><img src="screenshots/yookassa-checkout.webp" width="1440" height="900" alt="Страница оплаты ЮKassa" loading="lazy"></div>
+    </div>
+    <div class="ledger"><pre><span class="m"># баланс = сумма журнала credit_ledger, отдельного поля «баланс» нет</span>
+генерация   hold <span class="r">−1</span>  →  нейросеть ответила  →  release <span class="g">+1</span>, charge <span class="r">−1</span>     итог <span class="r">−1</span>
+            hold <span class="r">−1</span>  →  нейросеть упала     →  release <span class="g">+1</span>                итог  0, «кредит возвращён»
+оплата      payment.succeeded  →  GET /payments/{id} у кассы  →  grant <span class="g">+300</span>   ключ payment:&lt;id&gt; — повтор не начислит
+параллельно 8 запросов при балансе 5  →  ровно 5 генераций и 3 ответа 402   <span class="m">SELECT … FOR NO KEY UPDATE, тест на PostgreSQL</span></pre></div>
+  </div>
+</section>
+
+<section id="admin">
+  <div class="wrap">
+    <div class="kick">Админка</div>
+    <h2>Видно, сколько зарабатывает каждый тариф</h2>
+    <p class="lead">Себестоимость считается по реальным токенам каждой генерации и ценам вашей модели. Цифры ниже — при ценах 15&nbsp;₽ / 60&nbsp;₽ за 1 млн токенов и комиссии кассы 3,5&nbsp;%.</p>
+    <table>
+      <thead><tr><th>Тариф</th><th>Цена</th><th>Генерация для покупателя</th><th>Нейросеть</th><th>Касса</th><th>Маржа</th></tr></thead>
+      <tbody>
+        <tr><td><b>Free</b></td><td class="num">0 ₽ · 5 шт.</td><td>—</td><td>0,03 ₽</td><td>—</td><td>стоимость привлечения</td></tr>
+        <tr><td><b>Старт</b></td><td class="num">299 ₽ · 50 шт.</td><td>5,98 ₽</td><td>0,03 ₽</td><td>0,21 ₽</td><td class="ok">5,74 ₽ · 96&nbsp;%</td></tr>
+        <tr><td><b>Про</b></td><td class="num">990 ₽ · 300 шт.</td><td>3,30 ₽</td><td>0,03 ₽</td><td>0,12 ₽</td><td class="ok">3,16 ₽ · 96&nbsp;%</td></tr>
+      </tbody>
+    </table>
+    <div class="gallery">
+      <figure><img src="screenshots/admin-overview.webp" width="1440" height="900" alt="Выручка и маржа" loading="lazy"><figcaption>Выручка, ARPPU, затраты и график по дням</figcaption></figure>
+      <figure><img src="screenshots/admin-payments.webp" width="1440" height="900" alt="Платежи" loading="lazy"><figcaption>Платежи и повтор вебхука</figcaption></figure>
+      <figure><img src="screenshots/admin-webhooks.webp" width="1440" height="900" alt="Журнал вебхуков" loading="lazy"><figcaption>Журнал уведомлений кассы с дублями</figcaption></figure>
+      <figure><img src="screenshots/admin-users.webp" width="1440" height="900" alt="Пользователи" loading="lazy"><figcaption>Пользователи: начисление и блокировка</figcaption></figure>
+      <figure><img src="screenshots/history.webp" width="1440" height="900" alt="История" loading="lazy"><figcaption>История с поиском и выгрузкой в Excel</figcaption></figure>
+      <figure><img src="screenshots/landing-pricing.webp" width="1440" height="900" alt="Тарифы" loading="lazy"><figcaption>Тарифы на лендинге</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section class="alt">
+  <div class="wrap">
+    <div class="kick">Демо и боевой режим</div>
+    <h2>Работает без единого ключа, боевые сервисы — через .env</h2>
+    <p class="lead">Каждый внешний сервис заменён двойником с тем же API. Двойник сам отключается, как только задан ключ настоящего сервиса, — код менять не нужно.</p>
+    <table>
+      <thead><tr><th>Сервис</th><th>Без ключей</th><th>Боевой режим</th></tr></thead>
+      <tbody>
+        <tr><td><b>Нейросеть</b></td><td>двойник OpenAI API: пишет по фактам из характеристик, потоково</td><td>Polza AI, OpenAI, DeepSeek, Ollama — <code>LLM_BASE_URL</code>, <code>LLM_API_KEY</code></td></tr>
+        <tr><td><b>ЮKassa</b></td><td>эмулятор API v3: страница оплаты, вебхуки, отказ банка по карте …0002</td><td><code>YOOKASSA_SHOP_ID</code>, <code>YOOKASSA_SECRET_KEY</code></td></tr>
+        <tr><td><b>Telegram</b></td><td>эмулятор виджета с тестовыми аккаунтами</td><td><code>TELEGRAM_BOT_TOKEN</code> + <code>/setdomain</code> у @BotFather</td></tr>
+        <tr><td><b>Почта</b></td><td>демо-ящик: код входа виден прямо на странице</td><td><code>SMTP_HOST</code>, <code>SMTP_USER</code>, <code>SMTP_PASSWORD</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="start">
+  <div class="wrap split">
+    <div class="txt">
+      <div class="kick">Запуск</div>
+      <h2>Одна команда — и сервис работает</h2>
+      <p class="lead">Docker Compose поднимает nginx, Next.js, API, воркер очереди, PostgreSQL и Redis. Демо-вход: <b>demo@cardgen.ru</b> — продавец с историей, <b>admin@cardgen.ru</b> — админка.</p>
+      <div class="term"><pre><span class="p">$</span> git clone https://github.com/SetchatkaGlaza/cardgen.git
+<span class="p">$</span> cd cardgen &amp;&amp; cp .env.example .env
+<span class="c"># впишите JWT_SECRET и POSTGRES_PASSWORD</span>
+<span class="p">$</span> docker compose up -d --build
+<span class="c"># → http://localhost</span></pre></div>
+      <div class="btns">
+        <a class="btn pri" href="https://github.com/SetchatkaGlaza/cardgen">Репозиторий</a>
+        <a class="btn pri" style="background:#12131a;box-shadow:none" href="https://github.com/SetchatkaGlaza/cardgen/blob/main/docs/ARCHITECTURE.md">Архитектура</a>
+      </div>
+    </div>
+    <div>
+      <div class="cards" style="grid-template-columns:1fr 1fr;margin-top:0">
+        <div class="card"><h3>Тесты</h3><p>43 на бэкенде (SQLite и PostgreSQL) и 20 на фронтенде. CI собирает и запускает весь compose.</p></div>
+        <div class="card"><h3>Безопасность</h3><p>Лимиты входа, отзыв украденного refresh, проверка подписи Telegram, двойники закрыты в бою.</p></div>
+        <div class="card"><h3>Документация</h3><p>Деплой с HTTPS и бэкапами, подключение ЮKassa, Telegram и почты, API.</p></div>
+        <div class="card"><h3>Под ваш продукт</h3><p>Меняются поля, промпт и тарифы — вход, оплата, очередь и админка остаются.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>CardGen AI — демонстрационный проект. Пользователи, товары и платежи вымышленные.</span>
+    <span><a href="https://github.com/SetchatkaGlaza/cardgen">GitHub</a> · MIT</span>
+  </div>
+</footer>
+
+</body>
+</html>
